@@ -79,7 +79,7 @@ def cmd_board(a):
         if it or not Path(v).exists(): break
         time.sleep(5)
     if not it: sys.exit('not on the board: is the dashboard running, and is the reel exported?')
-    b = {k: p[k] for k in ('caption', 'yt_title', 'yt_description', 'yt_tags') if k in p}
+    b = {k: ', '.join(p[k]) if isinstance(p[k], list) else p[k] for k in ('caption', 'yt_title', 'yt_description', 'yt_tags') if k in p}
     if (Path(v).parent / 'covers' / (d['name'] + ' - cover.jpg')).exists(): b['thumb_path'] = str(Path(v).parent / 'covers' / (d['name'] + ' - cover.jpg'))
     if d.get('voice', 'kokoro') != 'own': b['notes'] = 'AI voice: turn on the AI-generated / altered content label when posting.'
     urllib.request.urlopen(urllib.request.Request(f"{u}/{it[0]['id']}", json.dumps(b).encode(), {'Content-Type': 'application/json'}, method='PATCH')); print('dashboard item', it[0]['id'], 'updated; not scheduled, not posted')
