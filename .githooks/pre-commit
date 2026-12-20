@@ -1,0 +1,2 @@
+#!/bin/bash
+bash "$(git rev-parse --show-toplevel)/.githooks/pre-commit-scan.sh"

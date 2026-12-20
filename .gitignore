@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.lock
+*.wav
+*.mp4
+*.mov
+Library/
+Reels/
+Raw/
+Outputs/
+lessons.json
+LESSONS.md
+profile.json
+.env

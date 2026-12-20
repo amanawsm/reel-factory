@@ -1,0 +1,132 @@
+[
+ {
+  "area": "taste",
+  "rule": "Pro standard: no pauses, fillers or repeated words in talking parts; clean voice; tidy text; nothing covers a face.",
+  "why": "",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": false
+ },
+ {
+  "area": "taste",
+  "rule": "Clear proof of place in the first second, then one promise.",
+  "why": "",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": false
+ },
+ {
+  "area": "tools",
+  "rule": "Text is drawn by Chrome, never by FFmpeg or PIL.",
+  "why": "FFmpeg here has no text filters and PIL breaks Hindi letters.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": true
+ },
+ {
+  "area": "tools",
+  "rule": "Always start HyperFrames projects with --skip-skills.",
+  "why": "Its init installs extra Claude skills.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": true
+ },
+ {
+  "area": "voice",
+  "rule": "High-pass in-car voice at 150 Hz.",
+  "why": "Road rumble hides the voice.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": true
+ },
+ {
+  "area": "graphics",
+  "rule": "HyperFrames sample blocks contain a sample logo, a verified tick and made-up followers. Give avatar and replace every sample text.",
+  "why": "A false tick misleads viewers.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": false
+ },
+ {
+  "area": "graphics",
+  "rule": "Use either an fx word behind the head or hook lines, not both in the same seconds.",
+  "why": "They fight for the same space.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": false
+ },
+ {
+  "area": "clips",
+  "rule": "Choose the start second from what is seen at that second, not from the clip summary.",
+  "why": "\"Pine forest\" clips mostly showed the car inside.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": false
+ },
+ {
+  "area": "titles",
+  "rule": "Use the route line only when the clips follow the real journey.",
+  "why": "A wrong order is a false claim.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": false
+ },
+ {
+  "area": "music",
+  "rule": "Original music works on every platform; Edits library songs only on Instagram and Facebook.",
+  "why": "",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": false
+ },
+ {
+  "area": "titles",
+  "rule": "Clock times must be the filming time of the clip shown; use place instead when the shots are from different times.",
+  "why": "The Bodhi tree shot carried another clip's time.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": true
+ },
+ {
+  "area": "captions",
+  "rule": "With three voting strips, captions sit at the bottom of the middle strip.",
+  "why": "The caption covered label 3.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": true
+ },
+ {
+  "area": "clips",
+  "rule": "for statues or signs indoors prefer a clip filmed vertically over a cropped horizontal one",
+  "why": "The cropped horizontal shot of the golden Buddhas was blurry.",
+  "by": "starter",
+  "hits": 1,
+  "on": "2026-12-20",
+  "last": "2026-12-20",
+  "fixed": false
+ }
+]

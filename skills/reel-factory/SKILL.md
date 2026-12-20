@@ -1,0 +1,91 @@
+---
+name: reel-factory
+description: Make a finished vertical reel or short (viral script, cuts, colour, Hindi voice, captions, titles, video effects, music, SFX, checks, export) from one small JSON file with few tokens, plus image posts and carousels, and remember footage, images, past reels and lessons between chats. Default way to make any reel, Short, queued video or photo post. Use when the user asks for a reel, a short, a viral script or hook, "make a video from my clips", image posts for the week; gives feedback on a reel ("next time...", "remember this"); adds new footage or images to learn; or asks what the skill knows or needs installed. Not for edits the user wants inside the Edits app (reel-editing) or long 16:9 vlogs.
+---
+
+# Reel factory
+
+You choose and judge; the scripts do the work and the remembering. Aim: at most 14 steps and 2 images per reel.
+
+`R=".claude/skills/reel-factory/scripts/reel.py"` (run `python3 $R ...` from the project folder; `-h` lists all commands)
+
+## Make a reel: script first, then clips, then effects
+
+1. **Recall:** `python3 $R recall "<idea>" --trip <Trip>`. It prints the rules, similar past reels, images and the best clips. `@3.5 y0.4` means: best second, and where the subject is. `!` is a warning.
+   If this chat is already long, say once that a new chat per reel is much cheaper. If something is missing, run `python3 $R doctor`.
+2. **Script:** read [viral.md](viral.md) once, then `python3 $R script "<topic>" --facts "<facts checked in two sources>"`, or write `Reels/<slug>/script.json` yourself and score it with `script --check <file>`. Write 4 to 6 hooks with different patterns and keep the strongest true one. Aim for 90 or more of 100. The score checks structure only; it does not predict views.
+3. **Clips and effects:** `python3 $R draft --script Reels/<slug>/script.json --trip <Trip> [--voice own]`. It picks clips for each line and turns effect ideas into `vfx`. Read `reel.json` once; fix facts, language, clip choice and where arrows point. Fields: [reference.md](reference.md).
+4. **Check picture:** `python3 $R build Reels/<slug>/reel.json --sheet`, then Read `Reels/<slug>/check.jpg`. Check faces, text fit, clip choice and colour.
+5. **Export:** the same command without `--sheet`. It must end with `CHECKS: all passed`; read every `note:`.
+6. **Dashboard**, if one is set: `python3 $R board Reels/<slug>/reel.json`. Never post or schedule unless the user asks for that item.
+7. **Learn** (never skip): see below.
+8. **Report:** file name, length, anything the user must confirm, and `python3 $R tokens --reel Reels/<slug>/reel.json`.
+
+Effects (`vfx`) must explain the line they sit on: an arrow names the place, a circle shows the thing, a counter shows the year, a map shows the way, colour leaves when something is lost and blooms when it returns. One per line at most.
+
+## Make image posts
+
+`python3 $R posts Posts/<week>/posts.json` makes 1080x1350 pictures, carousels and `captions.txt` in `Outputs/Posts/<name>/`. Look at `posts-check.jpg` before showing them. Fields: [reference.md](reference.md#image-posts).
+
+- A good week mixes: a vote, a place guide carousel, a "best views" carousel, hidden places, a greeting or quote, a checklist to save.
+- Nothing over a face or a deity's head. Blur number plates. Keep photos bright.
+- One question or one request per caption, about 5 hashtags, only confirmed facts. Don't promise future posts for the user.
+
+## Posting rules
+
+- Post or schedule only when the user asks for that item. Check the date, time and account on screen before the last click, and check the platform's scheduled list after.
+- AI voice: turn on the AI label on Instagram and Facebook, and "altered content" on YouTube. Own voice with normal edits: leave it off.
+- A song from an app's library stays on that app's platforms. The music made here works everywhere.
+
+## Learn from every reel
+
+- Something went wrong, or a picture was not what the memory said: fix the script or the JSON, then
+  `python3 $R learn "<what to do from now on>" --area <area> --why "<what happened>"`. Add `--fixed` when the script now prevents it.
+- The user corrects or likes something: the same with `--user --reel "<Reel name>"`. Use `--area taste` for a lasting preference.
+- You saw something in a clip that the memory doesn't say: `python3 $R note <clip id> "<seen>" --at <second>`.
+- The same lesson again is merged and counted. One seen 3 times needs a script fix, not another note.
+- Only record what was really seen or said. No guesses.
+
+## New footage or images
+
+1. `python3 $R scan [--source "<folder>"]` in the background (speech, length, loudness). Footage lives in `Raw/<Trip>/`.
+2. `python3 $R look --trip <Trip>` in the background. Free Gemini notes every few seconds of each clip, and each photo, cover and thumbnail.
+
+Both do only what is new, and both can be run again safely.
+
+## Keep it cheap
+
+- The memory files are big on purpose and stay on disk. Use `recall` and `find`; never open `Library/*.json`, `trips/*.md`, frames or engine code for a normal reel.
+- Put several commands in one step. Don't repeat the JSON in chat.
+- After the user approves a reel: `python3 $R clean Reels/<slug>/reel.json` frees about 400 MB and keeps the video, plan and memory.
+
+## Good reels
+
+- 18 to 35 s, shots of 1.5 to 2 s, no clip twice (the end may repeat the hook's).
+- Simple spoken language. Only facts the notes, transcripts, sources or the user confirm; "it is believed" where historians say so.
+- `kokoro` voice over B-roll, or `own`, where the user's talking clips lead.
+- At most 2 `fx`, only with a person clearly visible. `hf` only when it adds something.
+- Ask the user before using clips marked child, companion or "ask before use".
+
+## Rules
+
+- Never change source footage.
+- Only stills and transcripts go to Gemini, never whole videos. Other helpers (any model with a command line): `REEL_AI_CMD`, see `ask_ai` in `scripts/lib/common.py`; off unless the user asks.
+
+## Your settings
+
+`Library/profile.json` in the project folder: `{"brand": "MyChannel", "spoken": "माय चैनल", "user": "your name", "dashboard": ""}`. The voice says `spoken`; captions show `brand`. `dashboard` is optional: an address that lists items with `video_path` and accepts `PATCH /<id>`.
+
+## What it needs
+
+`python3 $R doctor` checks everything; `--install` adds what is missing (ask the user first: up to 3 GB on a new Mac), `--optional` adds the extras too. The list is in [requirements.json](requirements.json).
+
+## Files
+
+| Path | Holds |
+|---|---|
+| `scripts/reel.py` | all commands |
+| `scripts/lib/` | `writer` (script and score), `engine` (build), `vfx`, `posts`, `sound`, `sprites` (text), `brain` (memory), `doctor` (install) |
+| `starter-lessons.json` | rules a new project starts with |
+| `Library/` (project) | `footage.json`, `visual.json`, `reels.json`, `lessons.json`, `profile.json`: your memory; never part of this repo |
+| `Reels/<slug>/` (project) | one reel's script, plan, check picture and working files |

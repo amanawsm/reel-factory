@@ -1,0 +1,18 @@
+{
+ "skills": {
+  "footage-library": {"need": true, "why": "indexes raw clips and transcribes speech", "from": "bundled"},
+  "effects": {"need": false, "why": "51 effects on talking clips (fx)", "from": "https://github.com/Vibha-Ramprakash/claude-video-effects.git", "commit": "60840ac", "to": "~/.claude/skills/effects", "setup": "bash scripts/setup.sh"},
+  "reel-editing": {"need": false, "why": "only when an edit must happen inside the Edits app", "from": "https://github.com/amanawsm/edits-reel-skills.git", "path": "skills/reel-editing"},
+  "reel-learn": {"need": false, "why": "lessons for the Edits app skill", "from": "https://github.com/amanawsm/edits-reel-skills.git", "path": "skills/reel-learn"}
+ },
+ "tools": {
+  "ffmpeg": {"need": true, "why": "cut, colour, join, export", "brew": "ffmpeg"},
+  "hyperframes": {"need": false, "why": "ready-made animated graphics (hf)", "npm": "hyperframes@0.9.74"},
+  "agy": {"need": false, "why": "free Gemini for looking, drafting and images", "manual": "install Antigravity and sign in"}
+ },
+ "python": {"venv": "kokoro_env", "version": "3.12", "packages": ["kokoro-onnx==0.6.1", "openai-whisper==20250625", "opencv-python-headless==5.1.0.95", "numpy", "scipy", "soundfile", "pillow"], "imports": ["kokoro_onnx", "whisper", "cv2", "scipy", "soundfile", "PIL"]},
+ "models": {
+  "kokoro-v1.0.onnx": {"url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx", "bytes": 325532387},
+  "voices-v1.0.bin": {"url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin", "bytes": 28214398}
+ }
+}
