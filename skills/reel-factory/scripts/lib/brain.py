@@ -104,7 +104,7 @@ def best(v, w):
 # ---------- finished reels ----------
 def reel_done(R, cuts, length, lu, pk, problems, notes):
     with edit(DONE, {}) as d:
-        o = d.get(R['name'], {}); d[R['name']] = {'on': today(), 'voice': R.get('voice', 'kokoro'), 'hook': (R['hook'].get('lines') or [R['hook'].get('say')]), 'script': ' '.join(s.get('say', '') for s in [R['hook'], *R['scenes'], R.get('end') or {}]).strip(),
+        o = d.get(R['name'], {}); d[R['name']] = {'on': today(), 'voice': R.get('voice') or PROFILE['voice'], 'hook': (R['hook'].get('lines') or [R['hook'].get('say')]), 'script': ' '.join(s.get('say', '') for s in [R['hook'], *R['scenes'], R.get('end') or {}]).strip(),
             'clips': list(dict.fromkeys(c['id'] for c in cuts)), 'music': R.get('music') or {}, 'length': round(length, 1), 'lufs': lu, 'peak': pk, 'builds': o.get('builds', 0) + 1, 'problems': problems, 'notes': notes, 'feedback': o.get('feedback', [])}
 
 # ---------- lessons ----------

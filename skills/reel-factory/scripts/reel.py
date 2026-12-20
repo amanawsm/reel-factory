@@ -6,6 +6,7 @@ MAKE    recall "<idea>" [--trip T]             rules, past reels and best clips 
         draft --script script.json [--trip T]   free Gemini picks clips and effects for every line
         find "words" [--trip T] [--talking] [--unused] [-n 10]     one line per clip
         say <clip id>                           timed speech of one clip (for "talk" ranges)
+        voiceover <reel.json>                   the script to record, in Voice/<reel name>/; put the recording there
         build <reel.json> [--sheet]             make everything (--sheet: check picture only)
         board <reel.json>                       copy caption and YouTube text to the dashboard (never posts)
         posts <posts.json>                      image posts and carousels from your clips or photos
@@ -19,7 +20,7 @@ import argparse, datetime as dt, json, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent / 'lib'))
 from common import *
-import brain, writer
+import brain, record, writer
 
 def line(c, w=()):
     v = brain.visual()['clips'].get(c['id'], {}); b = brain.best(v, set(w)); kid = any(m['people'] == 'child' for m in v.get('moments', []))
@@ -67,6 +68,9 @@ def cmd_draft(a):
     p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, ensure_ascii=False, indent=1)); print(p)
     for s in [d.get('hook', {})] + d.get('scenes', []) + [d.get('end', {})]: print('-', s.get('say') or s.get('lines'), [(c['id'][:6], c.get('at')) for c in s.get('clips', [])])
 
+def cmd_voiceover(a):
+    p, L = record.write(json.loads(Path(a.file).read_text())); print(p); print('\n'.join(f"{i + 1}. {s['say']}" for i, s in enumerate(L)))
+
 def cmd_build(a):
     py = AI / 'kokoro_env/bin/python'
     r = subprocess.run([str(py), str(Path(__file__).parent / 'lib/engine.py'), str(Path(a.file).resolve())] + (['--sheet'] if a.sheet else [])); sys.exit(r.returncode)
@@ -81,7 +85,7 @@ def cmd_board(a):
     if not it: sys.exit('not on the board: is the dashboard running, and is the reel exported?')
     b = {k: ', '.join(p[k]) if isinstance(p[k], list) else p[k] for k in ('caption', 'yt_title', 'yt_description', 'yt_tags') if k in p}
     if (Path(v).parent / 'covers' / (d['name'] + ' - cover.jpg')).exists(): b['thumb_path'] = str(Path(v).parent / 'covers' / (d['name'] + ' - cover.jpg'))
-    if d.get('voice', 'kokoro') != 'own': b['notes'] = 'AI voice: turn on the AI-generated / altered content label when posting.'
+    b['notes'] = '' if (d.get('voice') or PROFILE['voice']) in ('own', 'record') else 'AI voice: turn on the AI-generated / altered content label when posting.'
     urllib.request.urlopen(urllib.request.Request(f"{u}/{it[0]['id']}", json.dumps(b).encode(), {'Content-Type': 'application/json'}, method='PATCH')); print('dashboard item', it[0]['id'], 'updated; not scheduled, not posted')
 
 def env_py(a):
@@ -119,8 +123,9 @@ def cmd_tokens(a):
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest='c', required=True)
 q = s.add_parser('find'); q.add_argument('query', nargs='?', default=''); q.add_argument('--trip'); q.add_argument('--talking', action='store_true'); q.add_argument('--unused', action='store_true'); q.add_argument('-n', type=int, default=10); q.set_defaults(f=cmd_find)
 q = s.add_parser('say'); q.add_argument('id'); q.set_defaults(f=cmd_say)
-q = s.add_parser('draft'); q.add_argument('idea', nargs='?', default=''); q.add_argument('--script'); q.add_argument('--trip'); q.add_argument('--voice', default='kokoro', choices=['kokoro', 'own']); q.add_argument('--facts', default='', help='facts the user confirmed'); q.add_argument('-n', type=int, default=16); q.set_defaults(f=cmd_draft)
+q = s.add_parser('draft'); q.add_argument('idea', nargs='?', default=''); q.add_argument('--script'); q.add_argument('--trip'); q.add_argument('--voice', default=PROFILE['voice'], choices=['record', 'own', 'kokoro']); q.add_argument('--facts', default='', help='facts the user confirmed'); q.add_argument('-n', type=int, default=16); q.set_defaults(f=cmd_draft)
 q = s.add_parser('script'); q.add_argument('topic', nargs='?', default=''); q.add_argument('--trip'); q.add_argument('--facts', default=''); q.add_argument('--check'); q.set_defaults(f=cmd_script)
+q = s.add_parser('voiceover'); q.add_argument('file'); q.set_defaults(f=cmd_voiceover)
 q = s.add_parser('build'); q.add_argument('file'); q.add_argument('--sheet', action='store_true'); q.set_defaults(f=cmd_build)
 q = s.add_parser('board'); q.add_argument('file'); q.set_defaults(f=cmd_board)
 q = s.add_parser('tokens'); q.add_argument('--since'); q.add_argument('--reel'); q.set_defaults(f=cmd_tokens)

@@ -16,6 +16,8 @@
 | Field | Meaning |
 |---|---|
 | `say` | Exact spoken words in Devanagari, numbers spelled out, full stop or comma for pauses. Captions are made from it. The channel name is spoken as `spoken` and shown as `brand`, both from `Library/profile.json`. |
+| `voice` | `record`: the user's recording in `Voice/<name>/` (`reel.py voiceover` writes the script). `own`: talking clips, see `talk`. `kokoro`: AI voice. Without it, `voice` from the profile. |
+| `read` | With `record`: how to say this line, for the script. Never shown in the video. |
 | `lines` | Hook title, 1 or 2 lines, at most 13 characters each. |
 | `hook.style` | `split` (2 to 4 bands; each clip needs `y`, 0 top to 1 bottom, where the subject is; for a person, their face) or `full` (quick cuts). Without `say`, give `dur`. |
 | `clips[]` | `id` (full or unique start), `at` = start second in the source, optional `w` = share of scene time, `sound` = original sound in dB (e.g. -20), `zoom`, `x` (0 to 1) to crop someone out. About one clip per 1.5 to 2 s. |

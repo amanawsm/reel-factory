@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2, numpy as np, soundfile as sf
 sys.path.insert(0, str(Path(__file__).parent))
 from common import *
-import brain, sound, sprites, vfx
+import brain, record, sound, sprites, vfx
 W, H, FPS = 1080, 1920, 30
 T0 = time.time(); WARN = []
 warn = lambda m: WARN.append(m)
@@ -15,7 +15,9 @@ letters = lambda w: re.sub(r'[^\wऀ-ॿ]', '', w).replace('़', '').lower()
 
 # ---------- 1. read and check the plan ----------
 SPEC = Path(sys.argv[1]); SHEET = '--sheet' in sys.argv; R = json.loads(SPEC.read_text()); WORK = SPEC.parent / 'work'; WORK.mkdir(exist_ok=True)
-OWN = R.get('voice') == 'own'
+VOICE = R.get('voice') or PROFILE['voice']; OWN = VOICE == 'own'; REC = VOICE == 'record'; GUIDE = REC and not record.files(R)   # GUIDE: no recording yet
+if VOICE not in ('kokoro', 'own', 'record'): sys.exit(f'unknown voice {VOICE}: use record, own or kokoro')
+if GUIDE and not SHEET: sys.exit(f"no recording in Voice/{R['name']}/ yet. Run: reel.py voiceover {sys.argv[1]}")
 SEC = [dict(R['hook'], kind='hook')] + [dict(s, kind='scene') for s in R['scenes']] + ([dict(R['end'], kind='end')] if R.get('end') else [])
 FT = footage()
 def validate():
@@ -60,7 +62,10 @@ def validate():
 
 # ---------- 2. voice and word timings (cached) ----------
 def voices():
-    tts = {'voice': 'hm_psi', 'speed': 1.08, **R.get('tts', {})}; need = []
+    tts = {'voice': 'hm_psi', 'speed': 1.08, **R.get('tts', {})}; need = []; w = []
+    def model():
+        if not w: import whisper; w.append(whisper.load_model(WHISPER))
+        return w[0]
     for s in SEC:
         s['wav'] = None
         if s.get('talk'):
@@ -70,16 +75,18 @@ def voices():
                 g = ''.join(f"[{i}:a]afade=d=0.02,areverse,afade=d=0.02,areverse[a{i}];" for i in range(len(t['ranges']))) + ''.join(f'[a{i}]' for i in range(len(t['ranges'])))
                 sh(['ffmpeg', '-v', 'error', '-y', *inc, '-filter_complex', g + f"concat=n={len(t['ranges'])}:v=0:a=1,highpass=f=150,afftdn=nr=14:nf=-38,equalizer=f=300:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1:g=3,aresample=48000", '-ac', 1, s['wav']])
         elif s.get('say') and OWN and s['kind'] != 'end': s['wav'] = None; warn(f"{s['kind']}: 'say' without 'talk' in an own-voice reel, shown as silent captions")
+        elif s.get('say') and REC and not GUIDE: s['wav'] = WORK / f"v_{key(s['say'], [(f.name, f.stat().st_size, f.stat().st_mtime) for f in record.files(R)], 2)}.wav"
         elif s.get('say') and not OWN: s['wav'] = WORK / f"v_{key(s['say'], tts)}.wav"
         if s['wav'] and not (s['wav'].exists() and s['wav'].with_suffix('.json').exists()): need.append(s)
+    if REC and not GUIDE and (todo := [s for s in need if not s['wav'].exists()]):
+        if miss := record.lines(R, todo, WORK, model): sys.exit('not found in the recording, please record again:\n- ' + '\n- '.join(miss))
     if any(not s['wav'].exists() for s in need):
         from kokoro_onnx import Kokoro
         k = Kokoro(str(AI / 'kokoro_models/kokoro-v1.0.onnx'), str(AI / 'kokoro_models/voices-v1.0.bin'))
         for s in need:
             if not s['wav'].exists(): a, r = k.create(s['say'], voice=tts['voice'], speed=tts['speed'], lang='hi'); sf.write(str(s['wav']), a, r)
     if need:
-        import whisper
-        m = whisper.load_model(WHISPER)
+        m = model()
         for s in need:
             r = m.transcribe(str(s['wav']), language='hi', word_timestamps=True, initial_prompt=s.get('say'), fp16=False)
             s['wav'].with_suffix('.json').write_text(json.dumps([[w['word'], float(w['start']), float(w['end'])] for g in r['segments'] for w in g['words']], ensure_ascii=False))
@@ -120,6 +127,12 @@ def timeline():
     t = .25; caps = []; cuts = []
     for s in SEC:
         s['len'] = sf.info(str(s['wav'])).duration if s['wav'] else float(s.get('dur') or max(1.6, .34 * len(s['say'].split()) + .5)); s['start'] = t; t += s['len'] + (.15 if OWN else .3)
+    g = WORK / 'guide.json'                          # effects were timed on the guide voice: move them with yours
+    if REC and not GUIDE and g.exists():
+        G = json.loads(g.read_text())
+        for s in SEC:
+            if s.get('vfx') and G.get(s.get('say')): k = s['len'] / G[s['say']]; s['vfx'] = [dict(v, at=round(v.get('at', 0) * k, 2)) for v in s['vfx']]
+    elif not OWN: g.write_text(json.dumps({s['say']: s['len'] for s in SEC if s.get('say')}, ensure_ascii=False))
     end = round(SEC[-1]['start'] + SEC[-1]['len'] + .9, 2)
     for i, s in enumerate(SEC):
         s['a'] = 0 if i == 0 else s['start'] - .17; s['b'] = SEC[i + 1]['start'] - .17 if i + 1 < len(SEC) else end
@@ -400,5 +413,6 @@ if not SHEET:
     brain.reel_done(R, CUTS, d, lu, pk, bad, WARN)
     for cid in sorted({c['id'] for c in CUTS}): sh([sys.executable, SKILL / 'bundled/footage-library/scripts/footage.py', 'used', cid, R['name']])
     print(f"exported: Outputs/{o.name} ({d:.1f} s, {lu} LUFS, peak {pk} dB)"); print('CHECKS: ' + ('all passed' if not bad else 'PROBLEMS: ' + '; '.join(bad)))
+if GUIDE: warn('timed on a guide voice: your recording replaces it')
 for w in dict.fromkeys(WARN): print('note:', w)
 print(f'built in {time.time() - T0:.0f} s')

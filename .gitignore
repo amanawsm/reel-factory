@@ -12,3 +12,5 @@ lessons.json
 LESSONS.md
 profile.json
 .env
+Voice/
+*.m4a

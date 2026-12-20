@@ -19,7 +19,7 @@ AGY = os.environ.get('AGY', str(Path.home() / '.gemini/bin/agy'))
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 WHISPER = os.environ.get('WHISPER_MODEL', 'turbo')
 
-PROFILE = {'brand': '', 'spoken': '', 'user': 'the user', 'dashboard': ''}   # yours: Library/profile.json
+PROFILE = {'brand': '', 'spoken': '', 'user': 'the user', 'dashboard': '', 'voice': 'kokoro'}   # yours: Library/profile.json
 try: PROFILE.update(json.loads((LIB / 'profile.json').read_text()))
 except FileNotFoundError: pass
 

@@ -98,7 +98,7 @@ python3 $R build Reels/<name>/reel.json                 # the finished video, in
 | Part | What you get |
 | :--- | :--- |
 | ✍️ **Script** | Hook patterns, a script check, a re-hook in the middle and one clear request at the end |
-| 🎙️ **Voice** | Your own talking clips, cleaned, or a Kokoro Hindi voice, with captions timed word by word |
+| 🎙️ **Voice** | You read a ready script and drop the recording in a folder: it finds every line, keeps your last good take and cuts the pauses. Or use your talking clips, or a Kokoro Hindi voice. Captions timed word by word |
 | ✨ **Effects** | Arrow, circle, counter, animated map, sun rays, glitch, shake, flash, punch-in, colour drain and bloom |
 | 🗺️ **Graphics** | Split-screen hooks, rolling clock, travel line, weather, labels, vote endings |
 | 🎵 **Sound** | Original music made on your Mac, ducked under the voice |

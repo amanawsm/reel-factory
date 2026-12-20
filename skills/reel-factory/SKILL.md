@@ -14,12 +14,13 @@ You choose and judge; the scripts do the work and the remembering. Aim: at most 
 1. **Recall:** `python3 $R recall "<idea>" --trip <Trip>`. It prints the rules, similar past reels, images and the best clips. `@3.5 y0.4` means: best second, and where the subject is. `!` is a warning.
    If this chat is already long, say once that a new chat per reel is much cheaper. If something is missing, run `python3 $R doctor`.
 2. **Script:** read [viral.md](viral.md) once, then `python3 $R script "<topic>" --facts "<facts checked in two sources>"`, or write `Reels/<slug>/script.json` yourself and score it with `script --check <file>`. Write 4 to 6 hooks with different patterns and keep the strongest true one. Aim for 90 or more of 100. The score checks structure only; it does not predict views.
-3. **Clips and effects:** `python3 $R draft --script Reels/<slug>/script.json --trip <Trip> [--voice own]`. It picks clips for each line and turns effect ideas into `vfx`. Read `reel.json` once; fix facts, language, clip choice and where arrows point. Fields: [reference.md](reference.md).
+3. **Clips and effects:** `python3 $R draft --script Reels/<slug>/script.json --trip <Trip> [--voice record|own|kokoro]` (default: `voice` in the profile). It picks clips for each line and turns effect ideas into `vfx`. Read `reel.json` once; fix facts, language, clip choice and where arrows point. Fields: [reference.md](reference.md).
 4. **Check picture:** `python3 $R build Reels/<slug>/reel.json --sheet`, then Read `Reels/<slug>/check.jpg`. Check faces, text fit, clip choice and colour.
-5. **Export:** the same command without `--sheet`. It must end with `CHECKS: all passed`; read every `note:`.
-6. **Dashboard**, if one is set: `python3 $R board Reels/<slug>/reel.json`. Never post or schedule unless the user asks for that item.
-7. **Learn** (never skip): see below.
-8. **Report:** file name, length, anything the user must confirm, and `python3 $R tokens --reel Reels/<slug>/reel.json`.
+5. **Voice `record`** (the user speaks, you do the rest): add a short `read` hint to each line (how to say it), run `python3 $R voiceover Reels/<slug>/reel.json`, show the numbered script in chat and stop. The user puts the recording, any name, in `Voice/<Reel name>/`. The check picture before that uses a guide voice; the export needs the real one. Every line is found in the recording, the last good take is kept, pauses are cut, and effects move with the voice. If the user changed words, change `say` to match.
+6. **Export:** the same command without `--sheet`. It must end with `CHECKS: all passed`; read every `note:`.
+7. **Dashboard**, if one is set: `python3 $R board Reels/<slug>/reel.json`. Never post or schedule unless the user asks for that item.
+8. **Learn** (never skip): see below.
+9. **Report:** file name, length, anything the user must confirm, and `python3 $R tokens --reel Reels/<slug>/reel.json`.
 
 Effects (`vfx`) must explain the line they sit on: an arrow names the place, a circle shows the thing, a counter shows the year, a map shows the way, colour leaves when something is lost and blooms when it returns. One per line at most.
 
@@ -63,7 +64,7 @@ Both do only what is new, and both can be run again safely.
 
 - 18 to 35 s, shots of 1.5 to 2 s, no clip twice (the end may repeat the hook's).
 - Simple spoken language. Only facts the notes, transcripts, sources or the user confirm; "it is believed" where historians say so.
-- `kokoro` voice over B-roll, or `own`, where the user's talking clips lead.
+- Voices: `record` (the user reads the script; sounds most genuine), `own` (talking clips lead), `kokoro` (AI voice, needs the AI label).
 - At most 2 `fx`, only with a person clearly visible. `hf` only when it adds something.
 - Ask the user before using clips marked child, companion or "ask before use".
 
@@ -74,7 +75,7 @@ Both do only what is new, and both can be run again safely.
 
 ## Your settings
 
-`Library/profile.json` in the project folder: `{"brand": "MyChannel", "spoken": "माय चैनल", "user": "your name", "dashboard": ""}`. The voice says `spoken`; captions show `brand`. `dashboard` is optional: an address that lists items with `video_path` and accepts `PATCH /<id>`.
+`Library/profile.json` in the project folder: `{"brand": "MyChannel", "spoken": "माय चैनल", "user": "your name", "voice": "record", "dashboard": ""}`. The voice says `spoken`; captions show `brand`. `dashboard` is optional: an address that lists items with `video_path` and accepts `PATCH /<id>`.
 
 ## What it needs
 
