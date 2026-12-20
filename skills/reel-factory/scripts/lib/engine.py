@@ -15,9 +15,8 @@ letters = lambda w: re.sub(r'[^\wऀ-ॿ]', '', w).replace('़', '').lower()
 
 # ---------- 1. read and check the plan ----------
 SPEC = Path(sys.argv[1]); SHEET = '--sheet' in sys.argv; R = json.loads(SPEC.read_text()); WORK = SPEC.parent / 'work'; WORK.mkdir(exist_ok=True)
-VOICE = R.get('voice') or PROFILE['voice']; OWN = VOICE == 'own'; REC = VOICE == 'record'; GUIDE = REC and not record.files(R)   # GUIDE: no recording yet
+VOICE = sys.argv[sys.argv.index('--voice') + 1] if '--voice' in sys.argv else R.get('voice') or PROFILE['voice']; OWN = VOICE == 'own'; REC = VOICE == 'record'; GUIDE = REC and not record.files(R)   # GUIDE: no recording yet
 if VOICE not in ('kokoro', 'own', 'record'): sys.exit(f'unknown voice {VOICE}: use record, own or kokoro')
-if GUIDE and not SHEET: sys.exit(f"no recording in Voice/{R['name']}/ yet. Run: reel.py voiceover {sys.argv[1]}")
 SEC = [dict(R['hook'], kind='hook')] + [dict(s, kind='scene') for s in R['scenes']] + ([dict(R['end'], kind='end')] if R.get('end') else [])
 FT = footage()
 def validate():
@@ -351,8 +350,8 @@ def soundtrack(end):
     for c in CUTS:
         if c.get('sound') is not None and FT[c['id']].get('has_audio', True):
             p = WORK / f"n_{key(c['id'], c['at'], c['b'] - c['a'])}.wav"; sh(['ffmpeg', '-v', 'error', '-y', '-ss', c['at'], '-t', c['b'] - c['a'], '-i', FT[c['id']]['path'], '-vn', '-ac', 1, '-ar', 48000, '-af', 'highpass=f=120', p]); nat.append((c['a'], sound.load(p), float(c['sound'])))
-    sound.mix(end, [(s['start'], sound.load(s['wav'])) for s in SEC if s['wav']], bed, fx, nat, rain, WORK / 'raw.wav')
-    pre = 'alimiter=limit=0.7:attack=3:release=60:level=false,loudnorm=I=-14.5:TP=-1.5:LRA=9'; o = sh(['ffmpeg', '-nostats', '-i', WORK / 'raw.wav', '-af', pre + ':print_format=json', '-f', 'null', '-']).stderr; j = json.loads(o[o.rindex('{'):o.rindex('}') + 1])
+    sound.mix(end, [(s['start'], sound.load(s['wav'])) for s in SEC if s['wav'] and not GUIDE], bed, fx, nat, rain, WORK / 'raw.wav')
+    pre = f'alimiter=limit=0.7:attack=3:release=60:level=false,loudnorm=I={-25 if GUIDE else -14.5}:TP={-9 if GUIDE else -1.5}:LRA=9'; o = sh(['ffmpeg', '-nostats', '-i', WORK / 'raw.wav', '-af', pre + ':print_format=json', '-f', 'null', '-']).stderr; j = json.loads(o[o.rindex('{'):o.rindex('}') + 1])
     sh(['ffmpeg', '-v', 'error', '-y', '-i', WORK / 'raw.wav', '-af', pre + f":measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true,aresample=192000,alimiter=limit=0.79:attack=2:release=50:level=false", '-ar', 48000, WORK / 'mix.wav'])
 
 # ---------- 7. export and check ----------
@@ -364,16 +363,17 @@ def export(F):
             for x in ex.map(lambda k: picture(F, k / FPS), range(a, min(a + 32, n))): p.stdin.write(x.tobytes())
     p.stdin.close()
     if p.wait(): sys.exit('video encode failed')
-    OUT.mkdir(exist_ok=True); o = OUT / (R['name'] + '.mp4'); tmp = WORK / 'final.mp4'
+    o = OUT / 'Drafts' / (R['name'] + ' - no voice.mp4') if GUIDE else OUT / (R['name'] + (' - own voice' if REC else '') + '.mp4'); o.parent.mkdir(parents=True, exist_ok=True); tmp = WORK / 'final.mp4'
     sh(['ffmpeg', '-v', 'error', '-y', '-i', v, '-i', WORK / 'mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', tmp])
+    if GUIDE: shutil.move(tmp, o); return o
     mark = SPEC.parent / '.built'
-    if o.exists() and not (mark.exists() and mark.read_text() == o.name): sys.exit(f'{o.name} already exists in Outputs and was not made by this reel.json. Change "name".')
-    shutil.move(tmp, o); mark.write_text(o.name); return o
+    if o.exists() and not (mark.exists() and o.name in mark.read_text().splitlines()): sys.exit(f'{o.name} already exists in Outputs and was not made by this reel.json. Change "name".')
+    shutil.move(tmp, o); mark.write_text('\n'.join(sorted({o.name, *(mark.read_text().splitlines() if mark.exists() else [])}))); return o
 def check(o, end):
     e = sh(['ffmpeg', '-nostats', '-i', o, '-vf', 'blackdetect=d=0.03:pic_th=0.6:pix_th=0.03,freezedetect=n=0.0003:d=1', '-af', 'ebur128=peak=true,silencedetect=n=-45dB:d=0.7', '-f', 'null', '-']).stderr
     S = e[e.rindex('Summary:'):]; lu = float(re.search(r'I:\s+(-?[\d.]+)', S)[1]); pk = float(re.search(r'Peak:\s+(-?[\d.]+)', S)[1]); bad = []
     d = float(sh(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', o]).stdout)
-    if not -16.5 <= lu <= -13: bad.append(f'loudness {lu}')
+    if not GUIDE and not -16.5 <= lu <= -13: bad.append(f'loudness {lu}')
     if pk > -.9: bad.append(f'peak {pk} dB')
     for n in ('black_start', 'freeze_start', 'silence_start'):
         h = [float(x) for x in re.findall(n + r'[:=]\s*(-?[\d.]+)', e) if float(x) < end - 1]
@@ -409,10 +409,10 @@ print('parts: ' + ', '.join(f"{s['a']:.1f}-{s['b']:.1f}" for s in SEC)); print('
 if not SHEET:
     soundtrack(END); o = export(F); d, lu, pk, bad = check(o, END)
     if F.maxcap > 1: bad.append('two captions at the same time')
-    (OUT / 'covers').mkdir(exist_ok=True); cv2.imwrite(str(OUT / 'covers' / f"{R['name']} - cover.jpg"), picture(F, SEC[0]['b'] - .3), [1, 93])
-    brain.reel_done(R, CUTS, d, lu, pk, bad, WARN)
-    for cid in sorted({c['id'] for c in CUTS}): sh([sys.executable, SKILL / 'bundled/footage-library/scripts/footage.py', 'used', cid, R['name']])
-    print(f"exported: Outputs/{o.name} ({d:.1f} s, {lu} LUFS, peak {pk} dB)"); print('CHECKS: ' + ('all passed' if not bad else 'PROBLEMS: ' + '; '.join(bad)))
-if GUIDE: warn('timed on a guide voice: your recording replaces it')
+    if not GUIDE: (OUT / 'covers').mkdir(exist_ok=True); cv2.imwrite(str(OUT / 'covers' / f"{R['name']} - cover.jpg"), picture(F, SEC[0]['b'] - .3), [1, 93])
+    if not GUIDE: brain.reel_done(R, CUTS, d, lu, pk, bad, WARN)
+    for cid in [] if GUIDE else sorted({c['id'] for c in CUTS}): sh([sys.executable, SKILL / 'bundled/footage-library/scripts/footage.py', 'used', cid, R['name']])
+    print(f"exported: {o.relative_to(ROOT)} ({d:.1f} s, {lu} LUFS, peak {pk} dB)"); print('CHECKS: ' + ('all passed' if not bad else 'PROBLEMS: ' + '; '.join(bad)))
+if GUIDE: warn(f"no recording in Voice/{R['name']}/ yet: timed on a guide voice, and an export is the voice-free cut to record over")
 for w in dict.fromkeys(WARN): print('note:', w)
 print(f'built in {time.time() - T0:.0f} s')
