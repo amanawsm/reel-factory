@@ -22,6 +22,17 @@ You choose and judge; the scripts do the work and the remembering. Aim: at most 
 8. **Learn** (never skip): see below.
 9. **Report:** file name, length, anything the user must confirm, and `python3 $R tokens --reel Reels/<slug>/reel.json`.
 
+## A topic with no footage given: research it, gather it, make it
+
+For places, fairs, legends or history the user names without giving clips. Same steps as above, with these before step 2:
+
+1. **Research** the topic on the web. Every claim needs two sources; mark tradition and belief ("माना जाता है") apart from record. Write 2 reel ideas with different hook patterns from [viral.md](viral.md), and put the sources in `script.json`.
+2. **Own footage first.** `recall`/`find`, and look on disk (`mdfind -name <topic>`) for folders not yet indexed; index them with `scan --source <folder>` then `look`. Real shots of the real place beat stock.
+3. **Free-licence video** for what the user's clips can't show (an elephant, a river at dawn, a fair at night): Pexels or Pixabay, portrait first. In the browser open `pexels.com/search/videos/<words>/?orientation=portrait`, read the `/video/<slug>-<id>/` links, then in the page `fetch('/download/video/<id>/')` and take `response.url` (a `videos.pexels.com` file, which `curl` can download). Save to `Web/<Topic>/video/` and add one line per file to `Web/<Topic>/CREDITS.md`: file, licence, page URL.
+4. **Free-licence pictures** for what no video shows (old photos, paintings of a legend, maps): Wikimedia Commons, public domain or CC0 (CC BY only with the credit in the caption). Save to `Web/<Topic>/` with a `CREDITS.md` line, and optionally `moves.json` (where each picture's slow move starts and ends). `python3 $R web "Web/<Topic>"` turns every credited picture into a moving 9:16 clip and indexes the folder as footage. Pictures without a credits line are skipped.
+5. **Never use** YouTube or other creators' videos, Google Images results, watermarked or "editorial use only" files, even if they are already on disk.
+6. **Voice:** without the user's recording the reel is `kokoro`, so it needs the AI label on Instagram and Facebook.
+
 Effects (`vfx`) must explain the line they sit on: an arrow names the place, a circle shows the thing, a counter shows the year, a map shows the way, colour leaves when something is lost and blooms when it returns. One per line at most.
 
 ## Make image posts
@@ -35,6 +46,9 @@ Effects (`vfx`) must explain the line they sit on: an arrow names the place, a c
 ## Posting rules
 
 - Post or schedule only when the user asks for that item. Check the date, time and account on screen before the last click, and check the platform's scheduled list after.
+- **In the browser** (works without any dashboard or API key). Browser upload tools take files under 10 MB, so first make a copy in the scratchpad: 2-pass x265, about 2 Mbit/s, `-tag:v hvc1`, AAC 128k, and compare one frame with the original.
+  - Instagram: instagram.com > Create > Post. Crop: Original (9:16). Cover: "Select From Computer". Caption: type it, shift+Enter for new lines. AI label switch, then "Schedule content": fill the Hours and Minutes boxes one at a time (at least 20 minutes ahead). "Share to Facebook" follows the user's choice. Check `instagram.com/scheduled_content/`.
+  - Facebook Page: facebook.com/reels/create as the Page (Business Suite has no AI label switch). Schedule, not Post; if a "Hosting an event?" box appears, choose "Publish Original Post". Check the Planner.
 - AI voice: turn on the AI label on Instagram and Facebook, and "altered content" on YouTube. Own voice with normal edits: leave it off.
 - A song from an app's library stays on that app's platforms. The music made here works everywhere.
 

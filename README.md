@@ -103,6 +103,7 @@ python3 $R build Reels/<name>/reel.json                 # the finished video, in
 | 🗺️ **Graphics** | Split-screen hooks, rolling clock, travel line, weather, labels, vote endings |
 | 🎵 **Sound** | Original music made on your Mac, ducked under the voice |
 | 🖼️ **Image posts** | Votes, carousels and checklists at 1080x1350, with captions |
+| 🌐 **Topics without footage** | Research a place or legend on the web, then mix your clips with free Pexels video and public-domain pictures. `reel.py web` turns each credited picture into a slow-moving 9:16 clip |
 | 🔎 **Footage memory** | "Find mist in a tea garden" gives the clip and the second |
 
 Every field is in [reference.md](skills/reel-factory/reference.md). The research behind the scripts, with its limits, is in [viral.md](skills/reel-factory/viral.md).

@@ -10,6 +10,7 @@ MAKE    recall "<idea>" [--trip T]             rules, past reels and best clips 
         build <reel.json> [--sheet] [--voice V] make everything (--sheet: check picture only; --voice: another voice, same edit)
         board <reel.json> [--voice V]                  copy caption and YouTube text to the dashboard (never posts)
         posts <posts.json>                      image posts and carousels from your clips or photos
+        web "<Web/Topic>"                       free-licence pictures -> moving 9:16 clips, then indexed as footage
 LEARN   scan [--source DIR]                     index new clips and transcribe speech (run in the background)
         look [--trip T] [ids]                   new clips and images: free Gemini describes them, second by second
         note <clip id> "<seen>" [--at 3.5]      save something you saw yourself
@@ -94,6 +95,9 @@ def env_py(a):
     if Path(sys.prefix).resolve() != (AI / 'kokoro_env').resolve(): sys.exit(subprocess.run([str(py), __file__, *sys.argv[1:]]).returncode)
 def cmd_look(a): env_py(a); brain.look(a.trip, a.limit, a.ids or None); brain.images()
 def cmd_posts(a): env_py(a); import posts; posts.main(Path(a.file).resolve())
+def cmd_web(a):
+    env_py(a); import web; f = web.stills(a.folder)
+    if not a.no_scan: cmd_scan(argparse.Namespace(source=str(f.parent)))
 def cmd_scan(a): sys.exit(subprocess.run([str(AI / 'kokoro_env/bin/python'), str(SKILL / 'bundled/footage-library/scripts/footage.py'), 'scan'] + (['--source', a.source] if a.source else [])).returncode)
 def cmd_note(a): brain.note(a.id, a.text, a.at); print('noted')
 def cmd_recall(a): brain.recall(a.idea); print('CLIPS'); cmd_find(argparse.Namespace(query=a.idea, trip=a.trip, talking=False, unused=False, n=a.n))
@@ -134,6 +138,7 @@ q = s.add_parser('look'); q.add_argument('ids', nargs='*'); q.add_argument('--tr
 q = s.add_parser('note'); q.add_argument('id'); q.add_argument('text'); q.add_argument('--at', type=float); q.set_defaults(f=cmd_note)
 q = s.add_parser('learn'); q.add_argument('rule'); q.add_argument('--area', default='workflow', choices=brain.AREAS); q.add_argument('--why', default=''); q.add_argument('--reel'); q.add_argument('--user', action='store_true'); q.add_argument('--fixed', action='store_true'); q.set_defaults(f=cmd_learn)
 q = s.add_parser('posts'); q.add_argument('file'); q.set_defaults(f=cmd_posts)
+q = s.add_parser('web'); q.add_argument('folder'); q.add_argument('--no-scan', action='store_true'); q.set_defaults(f=cmd_web)
 q = s.add_parser('scan'); q.add_argument('--source'); q.set_defaults(f=cmd_scan)
 q = s.add_parser('status'); q.set_defaults(f=cmd_status)
 q = s.add_parser('clean'); q.add_argument('file'); q.set_defaults(f=cmd_clean)
